@@ -3,7 +3,7 @@
     <div>
       <p class="eyebrow">SLB'er / coach</p>
       <h1>Studenten begeleiden</h1>
-      <p class="coach-intro">Bekijk de voortgang van je studenten en werk uren en leeruitkomsten eenvoudig bij.</p>
+      <p class="coach-intro">Bekijk de voortgang van je studenten en werk punten en leeruitkomsten eenvoudig bij.</p>
     </div>
   </div>
 
@@ -29,7 +29,7 @@
       </span>
       <div>
         <strong>{{ $totalHours }}</strong>
-        <span>Gevalideerde uren</span>
+        <span>Gevalideerde punten</span>
       </div>
     </article>
     <article class="coach-metric">
@@ -67,7 +67,7 @@
               <span class="coach-student-name">{{ $student['name'] }}</span>
               <span class="coach-student-phase">{{ $student['phase'] ?? 'Geen studiefase ingesteld' }}</span>
               <span class="coach-student-stats">
-                <span><strong>{{ $student['hours'] }}</strong> gevalideerde uren</span>
+                <span><strong>{{ $student['hours'] }}</strong> gevalideerde punten</span>
                 <span><strong>{{ count($student['outcomes']) }}</strong> leeruitkomsten</span>
               </span>
             </span>
@@ -85,7 +85,7 @@
       <div>
         <p class="eyebrow">Studentvoortgang</p>
         <h1>{{ $student['name'] }}</h1>
-        <p class="coach-intro">Bekijk en werk uren en status per leeruitkomst bij.</p>
+        <p class="coach-intro">Bekijk en werk punten en status per leeruitkomst bij.</p>
       </div>
       <button class="button coach-back-button" type="button" onclick="show('coachStudents')"><span aria-hidden="true">←</span> Alle studenten</button>
     </div>
@@ -95,7 +95,7 @@
         <span class="coach-metric-icon coach-metric-icon--hours" aria-hidden="true">
           <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 7v5l3.5 2"></path></svg>
         </span>
-        <div><strong>{{ $student['hours'] }}</strong><span>Gevalideerde uren</span></div>
+        <div><strong>{{ $student['hours'] }}</strong><span>Gevalideerde punten</span></div>
       </article>
       <article class="coach-metric">
         <span class="coach-metric-icon coach-metric-icon--outcomes" aria-hidden="true">
@@ -128,7 +128,7 @@
               <span class="code">{{ $outcome['code'] }}</span>
             </div>
             <label class="label coach-field">
-              Uren
+              Punten
               <input class="input" name="gevalideerde_uren" type="number" min="0" max="80" step="10" value="{{ $outcome['hours'] }}" required>
             </label>
             <label class="label coach-field">

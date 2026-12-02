@@ -1,6 +1,6 @@
 <?php
 
-// Run with PHP 8.2+: php tests/feedback-review.php. All test writes are rolled back.
+// Gebruik de bestaande coach en student. Draai hun testgegevens na afloop altijd terug.
 require dirname(__DIR__).'/vendor/autoload.php';
 $app = require dirname(__DIR__).'/bootstrap/app.php';
 $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
@@ -20,17 +20,24 @@ use Symfony\Component\HttpKernel\Exception\HttpException;
 
 function check(bool $condition, string $message): void
 {
-    if (! $condition) throw new RuntimeException($message);
+    if (! $condition) {
+        throw new RuntimeException($message);
+    }
 }
-function reviewRequest(User $actor, mixed $hours): Request
+
+function reviewRequest(User $actor, mixed $points): Request
 {
-    $request = Request::create('/coach/feedback/1/verwerkt', 'POST', ['hours' => $hours]);
+    // Het formulier verstuurt punten onder de bestaande veldnaam 'hours'.
+    $request = Request::create('/coach/feedback/1/verwerkt', 'POST', ['hours' => $points]);
     $request->setUserResolver(fn () => $actor);
     return $request;
 }
+
 function denied(callable $action, int $status): void
 {
-    try { $action(); } catch (HttpException $exception) {
+    try {
+        $action();
+    } catch (HttpException $exception) {
         check($exception->getStatusCode() === $status, 'Unexpected rejection status');
         return;
     }
@@ -50,16 +57,23 @@ try {
         'positive' => 'Dit onderdeel is goed uitgevoerd.', 'improve' => 'De onderbouwing kan nog duidelijker.', 'action' => 'Werk de onderbouwing verder uit.',
     ]);
     $request->setUserResolver(fn () => $student);
-    $response = app(DataController::class)->storeFeedback($request);
+    $studentController = app(DataController::class);
+    $response = $studentController->storeFeedback($request);
     $feedback = Feedback::findOrFail($response->getData(true)['id']);
     check(Feedback::reviewableBy($coach)->whereKey($feedback->id)->exists(), 'Student feedback must reach the assigned coach');
     $controller = app(FeedbackReviewController::class);
     $challenges = app(ChallengeService::class);
+    // De coach mag alleen toegestane puntenaantallen invoeren.
     foreach ([-1, 1, 1.5, 15, 90, 10001, null, 'abc'] as $invalid) {
-        try { $controller(reviewRequest($coach, $invalid), $feedback, $challenges); }
-        catch (ValidationException) { continue; }
+        try {
+            $controller(reviewRequest($coach, $invalid), $feedback, $challenges);
+        } catch (ValidationException) {
+            continue;
+        }
         throw new RuntimeException('Invalid hour value accepted');
     }
+
+    // Alleen de eigen coach mag deze ontvangen feedback beoordelen.
     $outsider = $coach->replicate();
     $outsider->email = 'feedback-test-'.bin2hex(random_bytes(5)).'@example.test';
     $outsider->studentnummer = null;
@@ -69,18 +83,22 @@ try {
     $controller(reviewRequest($coach, 10), $feedback, $challenges);
     check((int) $progress->fresh()->gevalideerde_uren === 20, 'Hour award must be additive');
     check($progress->fresh()->status === 'in_ontwikkeling', 'Review must preserve learning-outcome status');
-    check($feedback->fresh()->awarded_hours === 10 && (int) $feedback->fresh()->reviewed_by === $coach->id, 'Review audit record missing');
+    $reviewedFeedback = $feedback->fresh();
+    check($reviewedFeedback->awarded_hours === 10 && (int) $reviewedFeedback->reviewed_by === $coach->id, 'Review audit record missing');
+    // Nogmaals bevestigen mag geen extra punten of XP opleveren.
     $controller(reviewRequest($coach, 10), $feedback, $challenges);
     check((int) $progress->fresh()->gevalideerde_uren === 20, 'Repeated submission duplicated hours');
     $xp = DB::table('activity_xp')->where('user_id', $student->id)->where('source', 'feedback')->where('source_id', $feedback->id);
     check($xp->count() === 1 && (int) $xp->sum('amount') === 40, 'Feedback XP must be granted exactly once');
-    denied(fn () => app(DataController::class)->destroyFeedback($request, $feedback->fresh()), 422);
+    denied(fn () => $studentController->destroyFeedback($request, $feedback->fresh()), 422);
 
-    $zero = $feedback->replicate(['processed_confirmed_at', 'awarded_hours', 'reviewed_by']);
+    // Maak onbeoordeelde kopieën om nul punten en een mislukte beoordeling apart te testen.
+    $reviewFields = ['processed_confirmed_at', 'awarded_hours', 'reviewed_by'];
+    $zero = $feedback->replicate($reviewFields);
     $zero->save();
     $controller(reviewRequest($coach, 0), $zero, $challenges);
     check($zero->fresh()->awarded_hours === 0 && (int) $progress->fresh()->gevalideerde_uren === 20, 'Zero-hour review failed');
-    $failed = $zero->replicate(['processed_confirmed_at', 'awarded_hours', 'reviewed_by']);
+    $failed = $zero->replicate($reviewFields);
     $failed->save();
     $failingSync = new class extends ChallengeService {
         public function sync(User $user): array { throw new RuntimeException('Simulated XP failure'); }
@@ -92,6 +110,7 @@ try {
     try { $controller(reviewRequest($coach, 10), $failed, $challenges); throw new RuntimeException('Hour limit not enforced'); }
     catch (ValidationException) {}
 
+    // Gegeven feedback valt buiten de beoordeling. Bij ontvangen feedback mag voortgang nog ontbreken.
     $given = $failed->replicate();
     $given->type = 'given';
     $given->save();
@@ -106,11 +125,12 @@ try {
     $newProgress = Progress::where('gebruiker_id', $student->id)->where('leeruitkomst_id', $newOutcome->id)->firstOrFail();
     check((int) $newProgress->gevalideerde_uren === 10 && $newProgress->status === 'gestart', 'Missing progress must be created safely');
 
+    // Controleer het formulier en de geschiedenis bij de coach en de toegekende punten bij de student.
     Auth::login($coach);
     $coachRequest = reviewRequest($coach, 0);
     $view = app(App\Http\Controllers\Coach\DashboardController::class)->feedback($coachRequest);
     $html = $view->render();
-    check(str_contains($html, 'Bevestigen en uren toekennen') && str_contains($html, 'Recent beoordeeld'), 'Review form or history missing');
+    check(str_contains($html, 'Bevestigen en punten toekennen') && str_contains($html, 'Recent beoordeeld'), 'Review form or history missing');
     preg_match_all('/\bid="([^"]+)"/', $html, $matches);
     check(count($matches[1]) === count(array_unique($matches[1])), 'Duplicate field IDs');
     if (in_array('--fixtures', $argv, true)) {

@@ -2,7 +2,7 @@
   const menu = document.getElementById('demoAccountSwitcher');
   if (!menu) return;
 
-  const summary = menu.querySelector('summary');
+  // Een klik buiten het menu sluit de accountkeuze.
   document.addEventListener('click', (event) => {
     if (!menu.contains(event.target)) menu.open = false;
   });
@@ -11,6 +11,6 @@
   document.addEventListener('keydown', (event) => {
     if (event.key !== 'Escape' || !menu.open) return;
     menu.open = false;
-    summary.focus({ preventScroll: true });
+    menu.querySelector('summary').focus({ preventScroll: true });
   });
 })();

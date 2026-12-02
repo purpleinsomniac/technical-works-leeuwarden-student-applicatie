@@ -156,12 +156,8 @@ function renderReflections() {
   const phaseCode = reflectionPhaseFilter;
   const status = document.getElementById('reflectionListStatus').value;
   const search = document.getElementById('reflectionSearch').value.trim().toLowerCase();
-  for (const [id,kind,label] of [['reflectionSoftOutcome','Softskills','soft'],['reflectionHardOutcome','Hardskills','hard']]) {
-    const select = document.getElementById(id), previous = select.value;
-    const available = outcomes.filter((item) => item.phase === phaseCode && item.kind === kind);
-    select.innerHTML = '<option value="all">Alle ' + label + ' skills</option>' + available.map((item) => '<option value="' + esc(item.code) + '">' + esc(item.short) + '</option>').join('');
-    select.value = available.some((item) => item.code === previous) ? previous : 'all';
-  }
+  updateOutcomeFilter(document.getElementById('reflectionSoftOutcome'), phaseCode, 'Softskills');
+  updateOutcomeFilter(document.getElementById('reflectionHardOutcome'), phaseCode, 'Hardskills');
   const selectedOutcome = [document.getElementById('reflectionSoftOutcome').value,document.getElementById('reflectionHardOutcome').value].find((value) => value !== 'all');
   const phaseItems = reflections.filter((item) => outcomes.find((outcome) => outcome.code === item.code)?.phase === phaseCode);
   const current = phaseItems.filter((item) => !item.deleted);
@@ -173,16 +169,17 @@ function renderReflections() {
     button.textContent = (type === 'all' ? 'Alle reflecties' : type === 'project' ? 'Projecten' : 'Leeruitkomsten') + ' (' + count + ')';
   });
   const list = phaseItems.filter((item) => (reflectionTypeFilter === "all" || (reflectionTypeFilter === "project" ? Boolean(item.assignmentId) : !item.assignmentId)) && (status === 'all' || (status === 'deleted' ? item.deleted : !item.deleted)) && (!selectedOutcome || item.code === selectedOutcome) && [item.title,item.code,item.situation,item.good,item.improve,item.next].join(' ').toLowerCase().includes(search));
-  const reflectionTotal = getReflections().length;
+  const activeReflections = getReflections();
+  const reflectionTotal = activeReflections.length;
   document.getElementById('reflectionCount').textContent = reflectionTotal + (reflectionTotal === 1 ? ' reflectie' : ' reflecties');
   document.getElementById('reflectionPhaseFilter').innerHTML = phases.map(([code,name]) => {
-    const count = countItemsInPhase(getReflections(),code);
+    const count = countItemsInPhase(activeReflections, code);
     return '<button type="button" aria-pressed="' + (code === phaseCode) + '" class="reflection-filter-button ' + (code === phaseCode ? 'active' : '') + '" onclick="filterReflectionsByPhase(\'' + code + '\')"><i class="reflection-phase-icon" aria-hidden="true">' + (code === 'OF' ? '✓' : code === 'VF' ? '◇' : '⚑') + '</i><span class="reflection-phase-copy"><strong>' + esc(name) + '</strong><small>' + count + ' ' + (count === 1 ? 'reflectie' : 'reflecties') + '</small></span><i class="reflection-phase-indicator" aria-hidden="true"></i></button>';
   }).join('');
   document.getElementById('reflectionLatestTitle').textContent = current[0]?.title || 'Nog geen reflectie';
   document.getElementById('reflectionLatestDate').textContent = current[0]?.date || 'Schrijf je eerste terugblik.';
   document.getElementById('reflectionLatestButton').disabled = !current.length;
-  document.getElementById('reflectionNextCopy').textContent = 'Schrijf een nieuwe reflectie in de ' + (phases.find(([code])=>code === phaseCode)?.[1] || 'gekozen fase') + '.';
+  document.getElementById('reflectionNextCopy').textContent = 'Schrijf een nieuwe reflectie in de ' + studentPhaseName(phaseCode, 'gekozen fase') + '.';
   document.getElementById('reflectionList').innerHTML = list.map((item) => {
     const outcome = outcomes.find((entry) => entry.code === item.code);
     const sections = [['Situatie',item.situation],['Wat ging goed?',item.good],['Wat kan beter?',item.improve],['Volgende stap',item.next]];

@@ -4,11 +4,15 @@
 <link rel="stylesheet" href="{{ asset('assets/css/settings.css') }}">
 <link rel="stylesheet" href="{{ asset('assets/css/student-preferences.css') }}">
 <link rel="stylesheet" href="{{ asset('assets/css/challenges.css') }}">
+{{-- Laad de studentenstijlen in deze volgorde. Na een wijziging haalt de browser het bestand opnieuw op. --}}
+@foreach (['basis', 'leerdoelen', 'dashboard', 'leeruitkomsten', 'projecten', 'punten', 'reflecties', 'feedback'] as $stylesheet)
+    <link rel="stylesheet" href="{{ asset("assets/css/roles/student/{$stylesheet}.css") }}?v={{ filemtime(public_path("assets/css/roles/student/{$stylesheet}.css")) }}">
+@endforeach
 @endpush
 
 @section('role-content')
 <section id="studentDashboard" class="view student-dashboard">
-          {{-- Welkomstregel en snelle toegang tot persoonlijke dashboardinstellingen. --}}
+          {{-- Dashboard met de begroeting en de knop naar je instellingen. --}}
           <div class="dashboard-welcome">
             <div>
               <h1>Goed bezig, {{ $frontendUser['name'] }} <span class="wave">👋</span></h1>
@@ -21,7 +25,7 @@
 
           <div class="tabs dashboard-phase-tabs" id="phaseTabs" aria-label="Studiefase kiezen"></div>
 
-          {{-- Voortgang, huidig project en eerstvolgende deadline staan buiten de widgetinstellingen. --}}
+          {{-- Deze kaarten blijven zichtbaar als de student andere dashboardonderdelen uitzet. --}}
           <div class="dashboard-primary-grid">
             <article class="dashboard-metric-card dashboard-progress-card">
               <div class="dashboard-card-heading">
@@ -126,7 +130,7 @@
             </section>
           </div>
 
-          {{-- Puntenmelding met daarin de registraties en de optie om de melding als gelezen te markeren. --}}
+          {{-- Hier bekijkt de student de puntenregistraties en markeert de melding als gelezen. --}}
           <div id="hoursApprovalModal" class="card hours-approval-modal hidden" role="dialog" aria-modal="true" aria-labelledby="hoursApprovalTitle">
             <div class="approval-modal-head">
               <div>
@@ -155,7 +159,7 @@
           </div>
         </section>
 
-        {{-- Persoonlijke voorkeuren voor dashboardweergave en zichtbare widgets. --}}
+        {{-- Instellingen voor uiterlijk, dashboard, meldingen en account. --}}
         <section id="dashboardSettings" class="view hidden dashboard-settings-page">
           <div class="settings-page-head">
             <button class="back-link" type="button" onclick="show('studentDashboard')">← Terug naar dashboard</button>
@@ -204,11 +208,16 @@
                 </div>
               </div>
               <div class="settings-options">
-                <label class="settings-option"><span class="settings-option-icon" data-icon="progress" aria-hidden="true"></span><span><strong>Voortgang per leeruitkomst</strong><small>Toont de vier belangrijkste leeruitkomsten.</small></span><input id="settingOutcomes" type="checkbox" onchange="updateDashboardPreference('outcomes', this.checked)"></label>
-                <label class="settings-option"><span class="settings-option-icon" data-icon="target" aria-hidden="true"></span><span><strong>Huidige leerdoelen</strong><small>Toont maximaal twee actieve leerdoelen in de gekozen fase.</small></span><input id="settingGoals" type="checkbox" onchange="updateDashboardPreference('goals', this.checked)"></label>
-                <label class="settings-option"><span class="settings-option-icon" data-icon="target" aria-hidden="true"></span><span><strong>To do van de week</strong><small>Toont je eigen weekplanning en openstaande taken.</small></span><input id="settingActions" type="checkbox" onchange="updateDashboardPreference('actions', this.checked)"></label>
-                <label class="settings-option"><span class="settings-option-icon" data-icon="feedback" aria-hidden="true"></span><span><strong>Recente feedback</strong><small>Toont het laatste feedbackmoment.</small></span><input id="settingFeedback" type="checkbox" onchange="updateDashboardPreference('feedback', this.checked)"></label>
-                <label class="settings-option"><span class="settings-option-icon" data-icon="calendar" aria-hidden="true"></span><span><strong>Aankomende deadlines</strong><small>Toont de eerstvolgende inleverdatums.</small></span><input id="settingDeadlines" type="checkbox" onchange="updateDashboardPreference('deadlines', this.checked)"></label>
+                {{-- Elke schakelaar hoort bij het dashboardonderdeel met dezelfde sleutel. --}}
+                @foreach ([
+                    'outcomes' => ['progress', 'Voortgang per leeruitkomst', 'Toont de vier belangrijkste leeruitkomsten.'],
+                    'goals' => ['target', 'Huidige leerdoelen', 'Toont maximaal twee actieve leerdoelen in de gekozen fase.'],
+                    'actions' => ['target', 'To do van de week', 'Toont je eigen weekplanning en openstaande taken.'],
+                    'feedback' => ['feedback', 'Recente feedback', 'Toont het laatste feedbackmoment.'],
+                    'deadlines' => ['calendar', 'Aankomende deadlines', 'Toont de eerstvolgende inleverdatums.'],
+                ] as $key => [$icon, $title, $description])
+                    <label class="settings-option"><span class="settings-option-icon" data-icon="{{ $icon }}" aria-hidden="true"></span><span><strong>{{ $title }}</strong><small>{{ $description }}</small></span><input id="setting{{ ucfirst($key) }}" type="checkbox" onchange="updateDashboardPreference('{{ $key }}', this.checked)"></label>
+                @endforeach
               </div>
             </section>
           </div>
@@ -247,7 +256,7 @@
             </ul>
           </div>
 
-          {{-- Eén samenvatting toont de totale voortgang en de drie statussen. --}}
+          {{-- De samenvatting toont de totale voortgang en het aantal leeruitkomsten per status. --}}
           <div class="development-metrics">
             <article><span class="dev-metric-icon">◎</span><div><small>Totaal leeruitkomsten</small><strong id="devTotal">0</strong></div></article>
             <article data-level="completed"><span class="dev-metric-icon">✓</span><div><small>Bekwaam</small><strong id="catalogCompletedCount">0</strong></div><b id="devCompletedPct"></b></article>
@@ -369,7 +378,7 @@
               </div>
             </aside>
           </div>
-          {{-- Deze modals tonen volledige reflectie- en feedbackdetails bij de huidige leeruitkomst. --}}
+          {{-- De overzichten voor reflecties en feedback gebruiken deze detailvensters ook. --}}
           <div
             id="outcomeReflectionDetailModal"
             class="card outcome-reflection-modal hidden"
@@ -481,7 +490,7 @@
           <nav id="assignmentPagination" class="hours-pagination project-pagination" aria-label="Pagina's projecten"></nav>
         </section>
 
-        {{-- Projectspecificatie, gekoppelde leeruitkomsten en inleveracties voor het gekozen project. --}}
+        {{-- Projectdetail met de beschrijving, bestanden en gekoppelde leeruitkomsten. --}}
         <section id="assignmentDetail" class="view hidden">
           <button class="mutedlink" type="button" onclick="show('assignments')">← Terug naar projecten</button>
           <div class="head assignment-detail-head">
@@ -496,7 +505,7 @@
             <article class="card assignment-detail-main">
               <h2><span class="project-detail-icon" data-icon="layout" aria-hidden="true"></span>Over dit project</h2>
               <p id="assignmentDetailDescription"></p>
-              {{-- Bestandsacties en de lijst worden door assignments.js aan de gekozen opdracht gekoppeld. --}}
+              {{-- De uploadgrenzen komen uit de applicatie-instellingen. Het gekozen project bepaalt welke bestanden hier staan. --}}
               <section class="assignment-files" aria-labelledby="assignmentFilesTitle">
                 <div class="assignment-files-head">
                   <div>
@@ -560,7 +569,7 @@
           </section>
 
           <div class="xp-challenge"><span class="xp-star">◎</span><div><h2>Actieve challenge</h2><p>Behaal 100 punten in de verdiepingsfase.</p></div><div><strong id="xpChallengeProgress"></strong><div class="xp-track"><span id="xpChallengeBar"></span></div></div><button class="button dark" type="button" onclick="selectHoursPhase('VF'); document.getElementById('hoursList').scrollIntoView({behavior:'smooth'})">Bekijk challenge →</button></div>
-          {{-- Toon de huidige, volgende en afgeronde uitdagingen. --}}
+          {{-- Hier ziet de student welke uitdagingen actief, gepland of afgerond zijn. --}}
           <div id="challengeModal" class="goal-detail-modal hidden" role="dialog" aria-modal="true" aria-labelledby="challengeDetailTitle">
             <button class="goal-detail-backdrop" type="button" tabindex="-1" aria-label="Challenge sluiten" onclick="closeChallengeDetail()"></button>
             <section class="goal-detail-dialog challenge-redesign">
@@ -629,7 +638,7 @@
             </footer>
           </section>
 
-          {{-- Toont details van één urenregistratie zonder de student uit het urenoverzicht te halen. --}}
+          {{-- Dit venster toont één registratie binnen het puntenoverzicht. --}}
           <div id="registrationDetailModal" class="card registration-modal hidden" role="dialog" aria-modal="true" aria-labelledby="registrationDetailTitle">
             <div class="registration-modal-head">
               <div>
@@ -657,6 +666,9 @@
             </div>
           </div>
         </section>
+
+        {{-- Leerdoelen, reflecties en feedback gebruiken dezelfde drie studiefasen. --}}
+        @php($studentPhases = ['OF' => 'Oriëntatiefase', 'VF' => 'Verdiepingsfase', 'AF' => 'Afrondingsfase'])
 
         {{-- Leerdoelen per fase, met badges en recente activiteit. --}}
         <section id="goals" class="view hidden goals-page goals-redesign">
@@ -694,9 +706,9 @@
                 </div>
                 <label class="sr-only" for="goalListPhase">Filter op fase</label>
                 <select id="goalListPhase" class="hidden" tabindex="-1" aria-hidden="true">
-                  <option value="OF">Oriëntatiefase</option>
-                  <option value="VF">Verdiepingsfase</option>
-                  <option value="AF">Afrondingsfase</option>
+                  @foreach ($studentPhases as $phaseCode => $phaseName)
+                      <option value="{{ $phaseCode }}">{{ $phaseName }}</option>
+                  @endforeach
                 </select>
                 <label class="goals-search">
                   <span aria-hidden="true">⌕</span><span class="sr-only">Zoeken</span>
@@ -712,7 +724,7 @@
             <section class="goal-insight-card goal-next-step"><header><span class="goal-insight-icon" aria-hidden="true">◎</span><div><h2>Volgende stap</h2><p id="goalNextStepText"></p></div></header><button class="card-link" type="button" id="goalNextStepButton">Ga naar leerdoel →</button></section>
             <section class="goal-insight-card"><header><span class="goal-insight-icon" aria-hidden="true">◷</span><div><h2>Recente activiteit</h2></div><button type="button" onclick="openGoalInsight('activity')">Bekijk alles →</button></header><div id="goalRecentActivity" class="goal-recent-activity"></div></section>
           </div>
-            {{-- Begeleid de student van fasekeuze naar een leeruitkomst en omschrijving. --}}
+            {{-- De student beschrijft het doel, kiest de fase en koppelt daarna een leeruitkomst. --}}
             <section id="goalWizard" class="goals-panel goal-wizard-panel hidden" role="dialog" aria-modal="true" aria-labelledby="goalWizardTitle" tabindex="-1">
               <button class="modal-close goal-wizard-close" type="button" aria-label="Nieuw leerdoel sluiten" onclick="closeGoalWizard()">×</button>
               <div class="goals-panel-heading">
@@ -738,9 +750,9 @@
                   <h3>In welke fase hoort dit leerdoel?</h3>
                   <p>Kies de fase waarin je aan dit doel wilt werken.</p>
                   <select class="hidden" id="goalPhase" aria-hidden="true" tabindex="-1">
-                    <option value="OF">Oriëntatiefase</option>
-                    <option value="VF">Verdiepingsfase</option>
-                    <option value="AF">Afrondingsfase</option>
+                    @foreach ($studentPhases as $phaseCode => $phaseName)
+                        <option value="{{ $phaseCode }}">{{ $phaseName }}</option>
+                    @endforeach
                   </select>
                   <div id="goalPhaseChoices" class="goal-phase-choices"></div>
                 </div>
@@ -769,14 +781,20 @@
             <button class="goal-detail-backdrop" type="button" tabindex="-1" aria-label="Leerdoel sluiten" onclick="closeGoalDetail()"></button>
             <div class="goal-detail-dialog">
               <button class="modal-close" type="button" aria-label="Leerdoel sluiten" onclick="closeGoalDetail()">×</button>
-              <span id="goalDetailStatus" class="goal-status"></span>
-              <h2 id="goalDetailTitle"></h2>
-              <p id="goalDetailDescription"></p>
-              <svg class="goal-detail-art" viewBox="0 0 200 150" fill="none" aria-hidden="true"><path d="M0 145q24-45 62-29 29-77 72-40 42-22 66 8v61Z" fill="#e6f7f1"/><path d="m61 34 91 10q8 1 7 10l-10 69-101-13 10-69q0-7 3-7Z" fill="#d7f5e8" stroke="#50b995" stroke-width="5"/><path d="m48 110 101 13-12 14-107-13v-5Z" fill="#0a9174"/><path d="m108 62 22 43q2 5-5 4l-43-5q-6-1-2-6l21-35q4-7 7-1Z" fill="#009f74"/><path d="m104 76-1 12m-1 8v1" stroke="white" stroke-width="5" stroke-linecap="round"/><path d="m41 37-12-5m21-8-7-11m22 6-1-13" stroke="#006f6b" stroke-width="4" stroke-linecap="round"/></svg>
-              <button id="goalDetailOutcomeLink" class="linked-outcome" type="button" onclick="openGoalLinkedOutcome()"><i data-icon="layout" aria-hidden="true"></i><span class="goal-linked-copy"><span>Gekoppelde leeruitkomst</span><strong id="goalDetailOutcome"></strong><span id="goalDetailCode" class="code"></span></span><span class="goal-linked-arrow" aria-hidden="true">›</span></button>
-              <p id="goalCompleteMessage" class="form-message" role="status"></p>
-              <button id="goalCompleteButton" class="button dark" type="button" onclick="completeSelectedGoal()">✓ Leerdoel afronden</button>
-              <button class="button" type="button" onclick="closeGoalDetail()">Sluiten</button>
+              <div class="goal-detail-main">
+                <span id="goalDetailStatus" class="goal-status"></span>
+                <h2 id="goalDetailTitle"></h2>
+                <p id="goalDetailDescription"></p>
+                <div class="goal-detail-actions">
+                  <p id="goalCompleteMessage" class="form-message" role="status"></p>
+                  <button id="goalCompleteButton" class="button dark" type="button" onclick="completeSelectedGoal()">✓ Leerdoel afronden</button>
+                  <button class="button" type="button" onclick="closeGoalDetail()">Sluiten</button>
+                </div>
+              </div>
+              <div class="goal-detail-related">
+                <svg class="goal-detail-art" viewBox="0 0 200 150" fill="none" aria-hidden="true"><path d="M0 145q24-45 62-29 29-77 72-40 42-22 66 8v61Z" fill="#e6f7f1"/><path d="m61 34 91 10q8 1 7 10l-10 69-101-13 10-69q0-7 3-7Z" fill="#d7f5e8" stroke="#50b995" stroke-width="5"/><path d="m48 110 101 13-12 14-107-13v-5Z" fill="#0a9174"/><path d="m108 62 22 43q2 5-5 4l-43-5q-6-1-2-6l21-35q4-7 7-1Z" fill="#009f74"/><path d="m104 76-1 12m-1 8v1" stroke="white" stroke-width="5" stroke-linecap="round"/><path d="m41 37-12-5m21-8-7-11m22 6-1-13" stroke="#006f6b" stroke-width="4" stroke-linecap="round"/></svg>
+                <button id="goalDetailOutcomeLink" class="linked-outcome" type="button" onclick="openGoalLinkedOutcome()"><i data-icon="layout" aria-hidden="true"></i><span class="goal-linked-copy"><span>Gekoppelde leeruitkomst</span><strong id="goalDetailOutcome"></strong><span id="goalDetailCode" class="code"></span></span><span class="goal-linked-arrow" aria-hidden="true">›</span></button>
+              </div>
             </div>
           </div>
         </section>
@@ -806,7 +824,7 @@
               <div class="reflection-table-heading"><span>Reflectie</span><span>Type</span><span>Leeruitkomst (koppeling)</span><span>Status</span><span>Datum</span></div>
               <div id="reflectionList" class="reflection-list" aria-live="polite"></div>
             </div>
-            {{-- Hetzelfde formulier dient voor nieuwe en bestaande reflecties. --}}
+            {{-- Dit formulier maakt een reflectie aan of bewerkt een bestaande. De student kiest een project of leeruitkomst. --}}
             <form id="reflectionForm" class="card reflection-form reflection-modal hidden" onsubmit="saveReflection(event)">
               <div class="form-heading">
                 <span class="step-number">1</span>
@@ -825,9 +843,9 @@
               <label class="label" for="reflectionPhase">Bij welke fase hoort je reflectie?</label>
               <span class="field-help">De gekozen fase bepaalt welke leeruitkomsten je kunt selecteren.</span>
               <select id="reflectionPhase" class="input" onchange="updateReflectionLinkType()" required>
-                <option value="OF">Oriëntatiefase</option>
-                <option value="VF">Verdiepingsfase</option>
-                <option value="AF">Afrondingsfase</option>
+                @foreach ($studentPhases as $phaseCode => $phaseName)
+                    <option value="{{ $phaseCode }}">{{ $phaseName }}</option>
+                @endforeach
               </select>
               <h3>Kies een leeruitkomst</h3>
               <p class="field-help">Selecteer een leeruitkomst voor je reflectie.</p>
@@ -871,7 +889,7 @@
           </div>
         </section>
 
-        {{-- Overzicht en invoer van ontvangen of gegeven feedback, gekoppeld aan leeruitkomsten. --}}
+        {{-- Feedbackoverzicht met filters. Het formulier hieronder koppelt gegeven of ontvangen feedback aan een leeruitkomst. --}}
         <section id="feedback" class="view hidden">
           <div class="head">
             <div>
@@ -893,8 +911,7 @@
             <label><span class="sr-only">Zoeken</span><input id="feedbackSearch" class="input" type="search" placeholder="Zoek in feedback…" oninput="renderFeedback()"></label>
             <label class="label">Soft skills<select id="feedbackSoftOutcome" class="input" onchange="selectFeedbackOutcomeFilter('Softskills')"></select></label>
             <label class="label">Hard skills<select id="feedbackHardOutcome" class="input" onchange="selectFeedbackOutcomeFilter('Hardskills')"></select></label>
-            <label class="label"
-              >Soort feedback<select id="feedbackTypeFilter" class="input" onchange="renderFeedback()">
+            <label class="label">Soort feedback<select id="feedbackTypeFilter" class="input" onchange="renderFeedback()">
                 <option value="all">Alles</option>
                 <option value="received">Ontvangen</option>
                 <option value="given">Gegeven</option>
@@ -913,16 +930,12 @@
               <button class="modal-close" type="button" aria-label="Feedbackformulier sluiten" onclick="closeFeedbackForm()">×</button>
             </div>
             <div class="feedback-form-grid">
-              <label class="label" for="feedbackType"
-                >Soort feedback<span class="field-help">Heb je de feedback ontvangen of zelf gegeven?</span
-                ><select id="feedbackType" class="input" required>
+              <label class="label" for="feedbackType">Soort feedback<span class="field-help">Heb je de feedback ontvangen of zelf gegeven?</span><select id="feedbackType" class="input" required>
                   <option value="received">Feedback ontvangen</option>
                   <option value="given">Feedback gegeven</option>
                 </select></label
               >
-              <label class="label" for="feedbackPerson"
-                >Van of aan wie?<span class="field-help">Bijvoorbeeld je docent, coach of teamgenoot.</span
-                ><input id="feedbackPerson" class="input" maxlength="80" placeholder="Naam en eventueel rol" required
+              <label class="label" for="feedbackPerson">Van of aan wie?<span class="field-help">Bijvoorbeeld je docent, coach of teamgenoot.</span><input id="feedbackPerson" class="input" maxlength="80" placeholder="Naam en eventueel rol" required
               /></label>
             </div>
             <label class="label" for="feedbackTitle">Onderwerp of project</label>
@@ -930,23 +943,18 @@
             <input id="feedbackTitle" class="input" maxlength="80" placeholder="Bijv. presentatie van het projectplan" required />
             <label class="label" for="feedbackPhase">Bij welke fase hoort de feedback?</label>
             <select id="feedbackPhase" class="input" onchange="updateFeedbackOutcomeOptions()" required>
-              <option value="OF">Oriëntatiefase</option>
-              <option value="VF">Verdiepingsfase</option>
-              <option value="AF">Afrondingsfase</option>
+              @foreach ($studentPhases as $phaseCode => $phaseName)
+                  <option value="{{ $phaseCode }}">{{ $phaseName }}</option>
+              @endforeach
             </select>
             <label class="label" for="feedbackOutcome">Gekoppelde leeruitkomst</label>
             <span class="field-help">Kies op naam; de officiële code staat erachter.</span>
             <select id="feedbackOutcome" class="input" onchange="showFeedbackOutcomePreview()" required></select>
             <div id="feedbackOutcomePreview" class="goal-preview feedback-preview"></div>
             <div class="feedback-questions">
-              <label class="label" for="feedbackPositive">Wat gaat al goed?</label><span class="field-help">Noteer het sterke punt zo concreet mogelijk.</span
-              ><textarea id="feedbackPositive" class="input" minlength="10" maxlength="600" placeholder="Een sterk punt is…" required></textarea>
-              <label class="label" for="feedbackImprove">Wat kan beter?</label
-              ><span class="field-help">Beschrijf gedrag of werk dat verder ontwikkeld kan worden.</span
-              ><textarea id="feedbackImprove" class="input" minlength="10" maxlength="600" placeholder="Een verbeterpunt is…" required></textarea>
-              <label class="label" for="feedbackAction">Welke afspraak of vervolgstap volgt hieruit?</label
-              ><span class="field-help">Maak de stap concreet en uitvoerbaar.</span
-              ><textarea id="feedbackAction" class="input" minlength="10" maxlength="600" placeholder="Bij de volgende project ga ik…" required></textarea>
+              <label class="label" for="feedbackPositive">Wat gaat al goed?</label><span class="field-help">Noteer het sterke punt zo concreet mogelijk.</span><textarea id="feedbackPositive" class="input" minlength="10" maxlength="600" placeholder="Een sterk punt is…" required></textarea>
+              <label class="label" for="feedbackImprove">Wat kan beter?</label><span class="field-help">Beschrijf gedrag of werk dat verder ontwikkeld kan worden.</span><textarea id="feedbackImprove" class="input" minlength="10" maxlength="600" placeholder="Een verbeterpunt is…" required></textarea>
+              <label class="label" for="feedbackAction">Welke afspraak of vervolgstap volgt hieruit?</label><span class="field-help">Maak de stap concreet en uitvoerbaar.</span><textarea id="feedbackAction" class="input" minlength="10" maxlength="600" placeholder="Bij de volgende project ga ik…" required></textarea>
             </div>
             <div id="feedbackMessage" class="form-message hidden" role="status"></div>
             <button class="button dark" type="submit">Feedback bewaren</button>

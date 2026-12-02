@@ -107,7 +107,7 @@
               <span class="coach-phase-badge">{{ $student['phase'] ?? 'Geen studiefase ingesteld' }}</span>
             </span>
             <span class="coach-student-meta">
-              <span><strong>{{ $student['hours'] }}</strong> gevalideerde uren</span>
+              <span><strong>{{ $student['hours'] }}</strong> gevalideerde punten</span>
               <span><strong>{{ count($student['outcomes']) }}</strong> leeruitkomsten</span>
             </span>
             <span class="coach-student-progress">
@@ -132,7 +132,7 @@
               <span class="coach-phase-badge">{{ $student['phase'] }}</span>
             </span>
             <span class="coach-student-meta">
-              <span><strong>{{ $student['hours'] }}</strong> gevalideerde uren</span>
+              <span><strong>{{ $student['hours'] }}</strong> gevalideerde punten</span>
               <span><strong>{{ $student['outcomes'] }}</strong> leeruitkomsten</span>
             </span>
             <span class="coach-student-progress">
@@ -286,8 +286,8 @@
 
     <section class="coach-student-stats" aria-label="Studentvoortgang">
       <article class="coach-detail-stat">
-        <span class="coach-detail-stat-label">Gevalideerde uren</span>
-        <strong>{{ $student['hours'] }} <small>uur</small></strong>
+        <span class="coach-detail-stat-label">Gevalideerde punten</span>
+        <strong>{{ $student['hours'] }} <small>punten</small></strong>
       </article>
       <article class="coach-detail-stat">
         <span class="coach-detail-stat-label">Leeruitkomsten</span>
@@ -304,7 +304,7 @@
         <div>
           <span class="coach-eyebrow">Begeleiding</span>
           <h2>Voortgang per leeruitkomst</h2>
-          <p>Lopende leeruitkomsten staan bovenaan. Pas uren en status aan op basis van jullie gesprek.</p>
+          <p>Lopende leeruitkomsten staan bovenaan. Pas punten en status aan op basis van jullie gesprek.</p>
         </div>
         <span class="coach-section-count">{{ count($student['outcomes']) }} leeruitkomsten</span>
       </div>
@@ -346,13 +346,13 @@
             @csrf
             @method('PATCH')
             <label class="label coach-field">
-              Gevalideerde uren
+              Gevalideerde punten
               <span class="coach-input-wrap">
                 <input class="input" name="gevalideerde_uren" type="number" min="0" max="10000" value="{{ $outcome['hours'] }}" required>
-                <span>uur</span>
+                <span>punten</span>
               </span>
               @if ($outcome['target'])
-                <small>Norm: {{ $outcome['target'] }} uur</small>
+                <small>Norm: {{ $outcome['target'] }} punten</small>
               @endif
             </label>
             <label class="label coach-field">

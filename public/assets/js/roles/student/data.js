@@ -54,6 +54,15 @@ function studentPhaseName(code, fallback = code) {
   return phases.find(([phaseCode]) => phaseCode === code)?.[1] || fallback;
 }
 
+// Bewaar de gekozen leeruitkomst zolang die bij de fase en het vaardigheidstype past.
+function updateOutcomeFilter(select, phaseCode, kind) {
+  const previous = select.value;
+  const available = outcomes.filter((item) => item.phase === phaseCode && item.kind === kind);
+  const label = kind === 'Softskills' ? 'soft' : 'hard';
+  select.innerHTML = '<option value="all">Alle ' + label + ' skills</option>' + available.map((item) => '<option value="' + esc(item.code) + '">' + esc(item.short) + '</option>').join('');
+  select.value = available.some((item) => item.code === previous) ? previous : 'all';
+}
+
 // Tel de berichten of reflecties die aan leeruitkomsten in de gekozen fase hangen.
 function countItemsInPhase(items, phaseCode) {
   if (phaseCode === "all") return items.length;

@@ -32,7 +32,6 @@ class DashboardController extends RoleDashboardController
             view: 'student.dashboard',
             frontendData: $this->studentData($user),
             roleData: ['applicationSettings' => ApplicationSetting::current()],
-            style: 'css/roles/student.css',
             // Laad de scripts met gedeelde studentfuncties eerst. De initialisatie volgt als laatste.
             scripts: [
                 'js/common.js',

@@ -35,6 +35,7 @@ class DashboardController extends RoleDashboardController
 
     private function renderPage(User $user, string $page, ?int $groupId = null, ?int $studentId = null): View
     {
+        // Haal de dashboardgegevens
         $roleData = $this->overview();
         $selectedGroup = $groupId === null
             ? null
@@ -72,9 +73,7 @@ class DashboardController extends RoleDashboardController
         );
     }
 
-    /**
-     * Bereken groepscijfers en studentvoortgang voor het teamleiderdashboard.
-     */
+    //Haal de overzichtsgegevens op voor de statistieken
     private function overview(): array
     {
         $catalog = LearningOutcome::with('studyPhase')->get();
@@ -100,6 +99,7 @@ class DashboardController extends RoleDashboardController
 
         $phasePercentages = array_map(fn ($row) => $row['target'] ? (int) round(100 * $row['earned'] / $row['target']) : 0, $totals);
 
+        // Groepen, coaches, studenten en hun voortgang
         $phaseNames = StudyPhase::orderBy('id')->pluck('naam');
         $groups = Group::query()
             ->with([
@@ -119,6 +119,7 @@ class DashboardController extends RoleDashboardController
             'averagePercentage' => $target ? (int) round(100 * $earned / $target) : 0,
             'attentionCount' => $attention,
             'groups' => $groups,
+            // De Docenten/SLB'er lijst toont per Docent/SLB'er het aantal groepen met elke aandachtskleur en een samenvatting per groep.
             'coaches' => User::query()
                 ->where(function ($query): void {
                     $query->whereHas('primaryRole', fn ($roleQuery) => $roleQuery->where('naam', 'coach'))
@@ -162,6 +163,7 @@ class DashboardController extends RoleDashboardController
 
     private function groupOverview(Group $group, Collection $phaseNames): array
     {
+        // Gebruik de groeps- en studentvoortgang om groepsgemiddelden, kleuren en aandachtscoren te berekenen.
         $progressItems = $group->students->flatMap(fn (User $student) => $student->progress);
         $phasePercentages = $phaseNames->mapWithKeys(function (string $phase) use ($progressItems): array {
             $values = $progressItems
@@ -198,6 +200,7 @@ class DashboardController extends RoleDashboardController
             ? $groupAveragePercentage
             : (int) ($phasePercentages[$studyPhase] ?? $groupAveragePercentage);
 
+        // Per student worden naam, opleidingsfase en voortgang per leeruitkomst opgehaald voor de studentkaarten en detailweergave.
         $students = $group->students->map(function (User $student) use ($group): array {
             $outcomes = $student->progress
                 ->map(function (Progress $item) use ($group): array {

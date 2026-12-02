@@ -1,3 +1,4 @@
+/* Zijbalknavigatie: instellingen, groepen en de geselecteerde groep of student. */
 .role-teamleider .side #nav [data-route="managerPreferencesSettings"] { position: relative; margin-top: auto; border-radius: 0; }
 .role-teamleider .side #nav [data-route="managerPreferencesSettings"]::before { position: absolute; top: -3px; right: 7px; left: 7px; height: 1px; background: rgba(177, 220, 229, 0.22); content: ""; }
 .role-teamleider .side #nav [data-route="managerPreferencesSettings"]:is(:hover, .active) { border-radius: 9px; }
@@ -5,6 +6,8 @@
 .role-teamleider .side #nav a.nav:hover { color: #fff; }
 .role-teamleider .side #nav a.teamleader-subnav { padding-left: 25px; font-size: 13px; }
 .role-teamleider .side #nav a.teamleader-student-subnav { padding-left: 35px; font-size: 12px; }
+
+/* Docentensectie: tabel met docenten en tellingen van groepen per aandachtkleur. */
 .manager-teachers-table-wrap { overflow-x: auto; }
 .manager-teachers-table { width: 100%; border-collapse: collapse; text-align: left; }
 .manager-teachers-table th,
@@ -18,13 +21,15 @@
 .teamleader-group-status-count-red { color: #9b3030; background: #fde8e8; border-color: #efbcbc; }
 .teamleader-group-status-count-gray { color: #575757; background: #ededed; border-color: #cccccc; }
 
-
+/* Donkere modus: voortgangslabels in het groepenoverzicht. */
 .theme-dark #managerGroups .teamleader-progress-high { color: #b6efca; background: #1e4935; border-color: #326b4d; }
 .theme-dark #managerGroups .teamleader-progress-medium { color: #f4dc8c; background: #55451d; border-color: #806b2a; }
 .theme-dark #managerGroups .teamleader-progress-low { color: #ffc4c4; background: #512f37; border-color: #78454e; }
 .theme-dark #managerGroups .teamleader-progress-purple { color: #dfb9f7; background: #4a315e; border-color: #765094; }
 .theme-dark #managerGroups .teamleader-progress-blue { color: #b8d9fa; background: #29455f; border-color: #426b8d; }
 .theme-dark #managerGroups .teamleader-progress-NVT { color: #ccd5dd; background: #40515a; border-color: #cccccc; }
+
+/* Student- en groepsdetails. */
 .teamleader-outcome-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 12px; }
 .teamleader-outcome-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 .teamleader-outcome-column { min-width: 0; }
@@ -40,6 +45,8 @@
 .teamleader-outcome-heading > strong { min-width: 0; color: #17364b; overflow-wrap: anywhere; }
 .teamleader-outcome-meta { color: #61798a; font-size: 12px; }
 .teamleader-outcome-status { width: 100%; padding-top: 6px; border-top: 1px solid #edf1f5; color: #728391; font-size: 12px; }
+
+/* Groepenoverzicht: groepskaarten, samenvattingen, uitklapdetails en aandachtkleuren. */
 .teamleader-groups-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); gap: 16px; }
 .teamleader-group-card { display: flex; min-width: 0; flex-direction: column; overflow: hidden; border: 1px solid #dfe8ed; border-radius: 14px; background: #fff; box-shadow: 0 3px 10px #16334a08; }
 .teamleader-group-card-attention-green { border: 2px solid #85c99a; }
@@ -71,6 +78,8 @@
 .teamleader-group-coach-link:hover { text-decoration: underline; }
 .teamleader-group-details { padding: 0 18px 18px; }
 .teamleader-group-details > .grid3 { margin-top: 16px; }
+
+/* Docentensectie: uitklappen en samenvattingskaarten van de groepen per docent. */
 .teamleader-teacher-toggle { padding: 0; border: 0; background: transparent; color: #167e72; font: inherit; font-weight: 700; text-align: left; }
 .teamleader-teacher-toggle:hover { text-decoration: underline; }
 .teamleader-coach-group-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 12px; }
@@ -86,6 +95,8 @@
 .teamleader-coach-group > span.teamleader-progress-low { color: #9b3030; }
 .teamleader-coach-group > span.teamleader-progress-NVT { color: #ffffff; }
 .teamleader-coach-group .button { margin-top: 4px; }
+
+/* Donkere modus: kaarten, leeruitkomsten en groepsinformatie op het dashboard. */
 .theme-dark .teamleader-group-card { border-color: #2c4755; background: #152d38; }
 .theme-dark .teamleader-group-card[open] > .teamleader-group-summary { border-color: #2c4755; }
 .theme-dark .teamleader-group-card-attention-green { border-color: #326b4d; }
@@ -129,10 +140,14 @@
 .theme-dark .teamleader-group-status-count-yellow { color: #f4dc8c; background: #55451d; border-color: #806b2a; }
 .theme-dark .teamleader-group-status-count-red { color: #ffc4c4; background: #512f37; border-color: #78454e; }
 .theme-dark .teamleader-group-status-count-gray { color: #d1d9dd; background: #40515a; border-color: #607580; }
+
+/* Donkere modus: inhoud en status van het groepenoverzicht. */
 .theme-dark #managerGroups .card { border-color: #2c4755; background: #152d38; color: #eef7f9; }
 .theme-dark #managerGroups h1,
 .theme-dark #managerGroups h2 { color: #eef7f9; }
 .theme-dark #managerGroups .dim { color: #c4d2d9; }
+
+/* Voortgangs- en statusindicatoren bij groepen, studenten en leeruitkomsten. */
 .teamleader-progress-indicator {padding: 3px 8px; border: 1px solid transparent; border-radius: 999px; font-weight: 750; }
 .teamleader-progress-high { color: #176b3a; background: #e5f5eb; border-color: #b8e4c5; }
 .teamleader-progress-medium { color: #805d00; background: #fff5d6; border-color: #f0d98a; }
@@ -149,6 +164,7 @@
 .theme-dark #managerGroups .teamleader-status-card-warning { color: #f4dc8c !important; background: #55451d !important; border-color: #806b2a !important; }
 .theme-dark #managerGroups .teamleader-status-card-danger { color: #ffc4c4 !important; background: #512f37 !important; border-color: #78454e !important; }
 .theme-dark #managerGroups .teamleader-status-card-neutral { color: #d1d9dd !important; background: #40515a !important; border-color: #607580 !important; }
+
 .app.dashboard-compact #managerGroups .card { padding: 14px; }
 
 @media (max-width: 680px) {

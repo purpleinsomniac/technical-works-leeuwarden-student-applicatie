@@ -1,3 +1,4 @@
+// teamleidernavigatie en de algemene rol-instellingenS
 window.RoleApp.initializeRole({
   label: "Teamleider",
   routes: [
@@ -9,6 +10,7 @@ window.RoleApp.initializeRole({
 });
 RoleSettings.initialize();
 
+// Maakt van de groepsnavigatie een link naar het teamleider-groepenoverzicht.
 const teamleaderNav = document.getElementById("nav");
 const groupOverviewRoute = teamleaderNav.querySelector('[data-route="managerGroups"]');
 const groupOverviewLink = document.createElement("a");
@@ -25,6 +27,7 @@ const studentRoute = (groupId, studentId) => window.LARAVEL_TEAMLEADER_ROUTES.st
   .replace("__GROUP_ID__", groupId)
   .replace("__STUDENT_ID__", studentId);
 
+// Voegt op groeps- en studentpagina's navigatielinks naar de geselecteerde onderdelen toe.
 if (window.LARAVEL_TEAMLEADER_GROUP) {
   const groupLink = document.createElement("a");
   groupLink.className = "nav teamleader-subnav";
@@ -58,6 +61,7 @@ const setTeacherExpanded = (button, expanded) => {
   groupsRow.classList.toggle("hidden", !expanded);
 };
 
+// Klapt de groepen per docent in of uit in het docentengedeelte.
 document.querySelectorAll("[data-teamleader-teacher-toggle]").forEach((button) => {
   button.addEventListener("click", () => {
     const expanded = button.getAttribute("aria-expanded") === "true";
@@ -65,6 +69,7 @@ document.querySelectorAll("[data-teamleader-teacher-toggle]").forEach((button) =
   });
 });
 
+// Opent vanuit een groepsoverzicht de docentensectie en toont de bijbehorende groepen.
 document.querySelectorAll("[data-teamleader-open-teacher]").forEach((button) => {
   button.addEventListener("click", (event) => {
     event.preventDefault();
@@ -81,12 +86,14 @@ document.querySelectorAll("[data-teamleader-open-teacher]").forEach((button) => 
   });
 });
 
+// Navigeert vanuit een groepactie naar de detailpagina van die groep.
 document.querySelectorAll("[data-teamleader-open-group]").forEach((button) => {
   button.addEventListener("click", () => {
     window.location.assign(groupRoute(button.dataset.teamleaderOpenGroup));
   });
 });
 
+// Laat een groepssamenvatting wisselen tussen het algemene overzicht en de groepsdetails.
 document.querySelectorAll("[data-teamleader-group-summary]").forEach((summary) => {
   summary.addEventListener("click", (event) => {
     event.preventDefault();
@@ -99,6 +106,7 @@ document.querySelectorAll("[data-teamleader-group-summary]").forEach((summary) =
   });
 });
 
+// Laat een studentensamenvatting wisselen tussen de groep en de detailpagina van de student.
 document.querySelectorAll("[data-teamleader-student-summary]").forEach((summary) => {
   summary.addEventListener("click", (event) => {
     event.preventDefault();
@@ -115,6 +123,7 @@ document.querySelectorAll("[data-teamleader-student-summary]").forEach((summary)
   });
 });
 
+// Filtert en sorteert leeruitkomsten in de voortgangsdetails en werkt het gemiddelde en de kleur bij.
 document.querySelectorAll("[data-teamleader-phase-filter]").forEach((filter) => {
   const studentDetails = filter.closest("details") || filter.closest(".teamleader-group-details");
   const outcomeGrids = [...studentDetails.querySelectorAll("[data-teamleader-outcome-grid]")];

@@ -104,7 +104,7 @@
 
     <section class="coach-worklist-panel" aria-labelledby="coachPendingFeedbackTitle">
       <div class="coach-section-heading">
-        <div><span class="coach-eyebrow">Opvolging</span><h2 id="coachPendingFeedbackTitle">Feedback bevestigen</h2><p>Beoordeel feedback en ken extra uren toe aan de leeruitkomst.</p></div>
+        <div><span class="coach-eyebrow">Opvolging</span><h2 id="coachPendingFeedbackTitle">Feedback bevestigen</h2><p>Beoordeel feedback en ken extra punten toe aan de leeruitkomst.</p></div>
       </div>
       @if (count($frontendData['pendingFeedback']))
         <div class="coach-feedback-confirmation-list">
@@ -166,7 +166,7 @@
           <div class="coach-group-metrics">
             <article class="coach-group-metric-xp"><span>Totale XP</span><strong>{{ number_format($groupXp, 0, ',', '.') }} <small>XP</small></strong><p>Samen verdiend door de groep</p></article>
             <article class="coach-group-level-card"><span>Groepslevel</span><strong>Level {{ $groupLevel }}</strong><p>Gezamenlijke mijlpaal: elke 5.000 XP een level hoger. Grotere groepen verdienen samen sneller XP; dit is geen ranglijst.</p><div class="coach-group-level-track" role="progressbar" aria-label="Groepsvoortgang naar level {{ $groupLevel + 1 }}" aria-valuemin="0" aria-valuemax="5000" aria-valuenow="{{ $groupLevelXp }}"><span style="width: {{ $groupLevelPercent }}%"></span></div><small>Nog {{ number_format($groupLevelStep - $groupLevelXp, 0, ',', '.') }} XP tot level {{ $groupLevel + 1 }}</small></article>
-            <article><span>Gevalideerde uren</span><strong>{{ number_format($groupHours, 0, ',', '.') }} <small>uur</small></strong><p>Totaal geregistreerde voortgang</p></article>
+            <article><span>Gevalideerde punten</span><strong>{{ number_format($groupHours, 0, ',', '.') }} <small>punten</small></strong><p>Totaal geregistreerde voortgang</p></article>
             <article><span>Leeruitkomsten behaald</span><strong>{{ $groupCompletion }}<small>%</small></strong><p>{{ $groupCompleted }} van {{ $groupOutcomes->count() }} leeruitkomsten over alle studenten</p></article>
           </div>
           <div class="coach-group-snapshot-bottom">
@@ -190,7 +190,7 @@
   <div class="coach-directory-context">
     <section class="coach-directory-attention" aria-labelledby="coachDirectoryAttentionTitle">
       <header><div><span class="coach-eyebrow">Begeleiding</span><h2 id="coachDirectoryAttentionTitle">Voortgang onder 40%</h2></div><span class="coach-directory-context-count">{{ $attentionStudents->count() }}</span></header>
-      <p>Op basis van gevalideerde uren. Dit percentage zegt niets over achterstand op de planning.</p>
+      <p>Op basis van gevalideerde punten. Dit percentage zegt niets over achterstand op de planning.</p>
       <div class="coach-directory-attention-list">
         @forelse ($attentionStudents->take(5) as $student)
           <a href="{{ route('coach.student', ['student' => $student['id']]) }}" class="coach-directory-attention-row">
@@ -233,7 +233,7 @@
   <details class="coach-progress-overview coach-group-progress-disclosure">
     <summary><strong>Groepsvoortgang</strong><span>{{ $coachProgressBands['red'] ?? 0 }} rood &middot; {{ $coachProgressBands['yellow'] ?? 0 }} geel &middot; {{ $coachProgressBands['green'] ?? 0 }} groen @if ($coachProgressBands['unknown'] ?? 0) &middot; {{ $coachProgressBands['unknown'] }} zonder norm @endif</span><span aria-hidden="true">&#8964;</span></summary>
     <div class="coach-progress-overview-heading">
-      <div><span class="coach-eyebrow">Groepsvoortgang</span><p>Gevalideerde uren ten opzichte van normuren. De kleur toont geregistreerde voortgang, geen achterstand ten opzichte van een planning.</p></div>
+      <div><span class="coach-eyebrow">Groepsvoortgang</span><p>Gevalideerde punten ten opzichte van het puntendoel. De kleur toont geregistreerde voortgang, geen achterstand ten opzichte van een planning.</p></div>
     </div>
     <div class="coach-progress-band-list">
       <div class="coach-progress-band coach-progress-band-red"><span class="coach-progress-band-dot"></span><span>Rood</span><small>0–39%</small><strong>{{ $coachProgressBands['red'] ?? 0 }}</strong></div>
@@ -249,7 +249,7 @@
       <div>
         <span class="coach-eyebrow">Groepsleden</span>
         <h2 id="coachRosterTitle" data-default-title="{{ $coachGroup ? 'Studenten in '.$coachGroup['name'] : 'Studenten in mijn groepen' }}">{{ $coachGroup ? 'Studenten in '.$coachGroup['name'] : 'Studenten in mijn groepen' }}</h2>
-        <p>Open een profiel voor details. Voortgang is gebaseerd op gevalideerde uren ten opzichte van normuren.</p>
+        <p>Open een profiel voor details. Voortgang is gebaseerd op gevalideerde punten ten opzichte van het puntendoel.</p>
       </div>
       <div class="coach-roster-heading-actions">
         <button class="button coach-filter-reset hidden" id="coachRosterReset" type="button">Filters wissen</button>
@@ -375,7 +375,7 @@
     <div>
       <span class="coach-eyebrow">Opvolging</span>
       <h1 id="coachFeedbackTitle">Feedback</h1>
-      <p>Bekijk feedback, bevestig de verwerking en bepaal hoeveel extra uren de student krijgt.</p>
+      <p>Bekijk feedback, bevestig de verwerking en bepaal hoeveel extra punten de student krijgt.</p>
     </div>
   </header>
 
@@ -400,9 +400,9 @@
   @endif
   @if (count($frontendData['reviewedFeedback']))
     <section class="coach-feedback-history" aria-labelledby="coachFeedbackHistoryTitle">
-      <div class="coach-section-heading"><div><h2 id="coachFeedbackHistoryTitle">Recent beoordeeld</h2><p>De laatste 10 bevestigingen en toegekende uren.</p></div></div>
+      <div class="coach-section-heading"><div><h2 id="coachFeedbackHistoryTitle">Recent beoordeeld</h2><p>De laatste 10 bevestigingen en toegekende punten.</p></div></div>
       @foreach ($frontendData['reviewedFeedback'] as $review)
-        <article><div><strong>{{ $review['student'] }}</strong><span>{{ $review['title'] }} &middot; {{ $review['outcome'] }}</span><small>{{ $review['date'] }}@if ($review['reviewer']) &middot; {{ $review['reviewer'] }}@endif</small></div><span class="coach-feedback-hours-awarded">{{ $review['hours'] === null ? 'Uren niet geregistreerd' : $review['hours'].' uur toegekend' }}</span></article>
+        <article><div><strong>{{ $review['student'] }}</strong><span>{{ $review['title'] }} &middot; {{ $review['outcome'] }}</span><small>{{ $review['date'] }}@if ($review['reviewer']) &middot; {{ $review['reviewer'] }}@endif</small></div><span class="coach-feedback-hours-awarded">{{ $review['hours'] === null ? 'Punten niet geregistreerd' : $review['hours'].' punten toegekend' }}</span></article>
       @endforeach
     </section>
   @endif
@@ -681,8 +681,8 @@
     <div class="coach-student-overview-grid">
       <section class="coach-student-stats" aria-label="Kerncijfers van de student">
         <article class="coach-detail-stat">
-          <span class="coach-detail-stat-label">Gevalideerde uren</span>
-          <strong data-coach-total-hours>{{ $student['hours'] }} <small>uur</small></strong>
+          <span class="coach-detail-stat-label">Gevalideerde punten</span>
+          <strong data-coach-total-hours>{{ $student['hours'] }} <small>punten</small></strong>
         </article>
         <article class="coach-detail-stat">
           <span class="coach-detail-stat-label">Leeruitkomsten</span>
@@ -720,7 +720,7 @@
         <div>
           <span class="coach-eyebrow">Begeleiding</span>
           <h2 id="coachOutcomesTitle-{{ $student['id'] }}">Leeruitkomsten</h2>
-          <p>Bekijk de behaalde resultaten, gevalideerde uren en verdiende XP per leeruitkomst.</p>
+          <p>Bekijk de behaalde resultaten, gevalideerde punten en verdiende XP per leeruitkomst.</p>
         </div>
         <span class="coach-section-count" data-coach-outcome-count>{{ count($student['outcomes']) }} leeruitkomsten</span>
       </div>
@@ -745,7 +745,7 @@
         </div>
       @endif
       @if (count($student['outcomes']))
-        <div class="coach-outcome-list-head" aria-hidden="true"><span>Leeruitkomst</span><span>Gevalideerde uren</span><span>Verdiende XP</span><span>Status</span></div>
+        <div class="coach-outcome-list-head" aria-hidden="true"><span>Leeruitkomst</span><span>Gevalideerde punten</span><span>Verdiende XP</span><span>Status</span></div>
       @endif
       @forelse ($student['outcomes'] as $outcome)
         <article
@@ -758,7 +758,7 @@
               <span class="coach-outcome-code">{{ $outcome['code'] }}</span>
               <h3>{{ $outcome['title'] }}</h3>
             </div>
-            <span class="coach-outcome-current-hours" data-coach-outcome-hours>{{ $outcome['hours'] }} uur</span>
+            <span class="coach-outcome-current-hours" data-coach-outcome-hours>{{ $outcome['hours'] }} punten</span>
             <span class="coach-outcome-earned-xp" aria-label="{{ $outcome['xp'] }} XP verdiend voor deze leeruitkomst">{{ number_format($outcome['xp'], 0, ',', '.') }} <small>XP</small></span>
             <span class="coach-status-badge coach-status-{{ $outcome['status'] }}" data-outcome-status-label>{{ str_replace('_', ' ', ucfirst($outcome['status'])) }}</span>
           </div>

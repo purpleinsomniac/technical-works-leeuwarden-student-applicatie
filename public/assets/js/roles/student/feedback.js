@@ -53,10 +53,10 @@ function openOutcomeFeedbackDetail(id, fromList = false) {
   const modal = document.getElementById('outcomeFeedbackDetailModal');
   if (item.type === 'received') {
     const reviewText = item.confirmedAt
-      ? (item.awardedHours == null ? 'Bevestigd door de coach.' : `${Number(item.awardedHours)} extra uur toegekend aan deze leeruitkomst.`)
+      ? (item.awardedHours == null ? 'Bevestigd door de coach.' : `${Number(item.awardedHours)} extra ${Number(item.awardedHours) === 1 ? 'punt' : 'punten'} toegekend aan deze leeruitkomst.`)
       : 'Wacht op beoordeling door je coach.';
     document.getElementById('feedbackDetailContent').innerHTML +=
-      '<section><span aria-hidden="true">&#9201;</span><div><h3>Beoordeling en uren</h3><p>' + esc(reviewText) + '</p></div></section>';
+      '<section><span aria-hidden="true">&#9201;</span><div><h3>Beoordeling en punten</h3><p>' + esc(reviewText) + '</p></div></section>';
   }
   if (!modal.querySelector('.feedback-detail-art')) {
     const art = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -127,12 +127,8 @@ function renderFeedback() {
   if (feedbackPhaseFilter === 'all') feedbackPhaseFilter = 'OF';
   const all = feedbackItems;
   const current = all.filter((item) => outcomes.find((o) => o.code === item.code)?.phase === feedbackPhaseFilter);
-  for (const [kind,id] of [['Softskills','feedbackSoftOutcome'],['Hardskills','feedbackHardOutcome']]) {
-    const select = document.getElementById(id), previous = select.value;
-    const available = outcomes.filter((o) => o.phase === feedbackPhaseFilter && o.kind === kind);
-    select.innerHTML = '<option value="all">Alle ' + (kind === 'Softskills' ? 'soft' : 'hard') + ' skills</option>' + available.map((o) => '<option value="' + esc(o.code) + '">' + esc(o.short) + '</option>').join('');
-    select.value = available.some((o) => o.code === previous) ? previous : 'all';
-  }
+  updateOutcomeFilter(document.getElementById('feedbackSoftOutcome'), feedbackPhaseFilter, 'Softskills');
+  updateOutcomeFilter(document.getElementById('feedbackHardOutcome'), feedbackPhaseFilter, 'Hardskills');
   const search = document.getElementById('feedbackSearch').value.trim().toLowerCase();
   const type = document.getElementById('feedbackTypeFilter').value;
   const skill = ['feedbackSoftOutcome','feedbackHardOutcome'].map((id) => document.getElementById(id).value).find((v) => v !== 'all');
@@ -142,7 +138,7 @@ function renderFeedback() {
   document.getElementById('feedbackLatestTitle').textContent = current[0]?.title || 'Nog geen feedback';
   document.getElementById('feedbackLatestDate').textContent = current[0] ? current[0].date + ' · ' + current[0].person : 'Voeg je eerste feedbackmoment toe.';
   document.getElementById('feedbackLatestButton').disabled = !current.length;
-  document.getElementById('feedbackNextCopy').textContent = 'Vraag of geef feedback in de ' + (phases.find(([code]) => code === feedbackPhaseFilter)?.[1] || 'gekozen fase') + ' en maak een vervolgafspraak.';
+  document.getElementById('feedbackNextCopy').textContent = 'Vraag of geef feedback in de ' + studentPhaseName(feedbackPhaseFilter, 'gekozen fase') + ' en maak een vervolgafspraak.';
   document.getElementById('feedbackList').innerHTML = list.map((item) => {
     const outcome = outcomes.find((o) => o.code === item.code);
     return '<button type="button" class="feedback-table-row" data-feedback-id="' + esc(item.id) + '"><span class="reflection-row-title"><i aria-hidden="true">↗</i><span><strong>' + esc(item.title) + '</strong><small>' + esc(outcome?.short || '') + '</small></span></span><span class="reflection-row-label">' + (item.type === 'given' ? 'Gegeven' : 'Ontvangen') + '</span><span class="reflection-row-code">' + esc(outcome?.short || item.code) + '</span><span class="reflection-row-person">' + esc(item.person) + '</span><span class="reflection-row-date">' + esc(item.date) + '</span><span aria-hidden="true">›</span></button>';

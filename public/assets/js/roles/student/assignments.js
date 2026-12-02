@@ -177,7 +177,7 @@ function openAssignment(id) {
   renderAssignmentFiles(assignment);
 
   const status = document.getElementById("assignmentDetailStatus");
-  status.className = "assignment-status " + (isAssignmentLate(assignment) ? "late" : assignment.status);
+  status.className = "assignment-status " + (assignment.status === "completed" ? "completed" : "active");
   status.textContent = assignmentDisplayStatus(assignment);
 
   const submitButton = document.getElementById("assignmentSubmitButton");

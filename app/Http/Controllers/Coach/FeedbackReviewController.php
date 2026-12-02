@@ -35,7 +35,7 @@ class FeedbackReviewController extends Controller
             $progress = Progress::where('gebruiker_id', $student->id)
                 ->where('leeruitkomst_id', $review->leeruitkomst_id)->lockForUpdate()->first();
             if ((int) ($progress?->gevalideerde_uren ?? 0) + $hours > 10000) {
-                throw ValidationException::withMessages(['hours' => 'Het totaal voor deze leeruitkomst mag niet hoger worden dan 10.000 uur.']);
+                throw ValidationException::withMessages(['hours' => 'Het totaal voor deze leeruitkomst mag niet hoger worden dan 10.000 punten.']);
             }
             if ($hours > 0) {
                 if (! $progress) {
@@ -63,7 +63,7 @@ class FeedbackReviewController extends Controller
         });
 
         return back()->with('status', $changed
-            ? 'Feedback bevestigd. '.(int) $data['hours'].' extra uur toegekend aan de leeruitkomst.'
-            : 'Deze feedback is al beoordeeld. Er zijn geen extra uren toegekend.');
+            ? 'Feedback bevestigd. '.(int) $data['hours'].' extra punten toegekend aan de leeruitkomst.'
+            : 'Deze feedback is al beoordeeld. Er zijn geen extra punten toegekend.');
     }
 }

@@ -59,6 +59,7 @@
 .assignment-file-upload.uploading { cursor: wait; opacity: .65; }
 .assignment-file-upload input { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); }
 .assignment-file-help { margin: 9px 0 0; color: #8595a1; font-size: 10px; }
+.assignment-file-error { margin: 8px 0 0; border: 1px solid #e7aaa2; line-height: 1.5; }
 .assignment-file-list { display: grid; gap: 7px; margin-top: 13px; }
 .assignment-file-row { display: grid; grid-template-columns: 35px minmax(0, 1fr) 28px; align-items: center; gap: 10px; min-height: 48px; border: 1px solid #e0e8ec; border-radius: 8px; background: #fff; padding: 7px 9px; }
 .assignment-file-icon { display: grid; width: 34px; height: 34px; place-items: center; border-radius: 7px; background: #e4f4f0; color: #187b6e; }

@@ -160,6 +160,7 @@ function openAssignment(id) {
   const assignment = assignments.find((item) => item.id === id);
   if (!assignment) return;
   selectedAssignmentId = id;
+  clearAssignmentFileError();
 
   const phaseName = assignmentPhaseNames(assignment).join(" · ");
   const linkedOutcomes = assignment.outcomeCodes
@@ -244,11 +245,35 @@ function formatFileSize(bytes) {
   return (size / (1024 * 1024)).toFixed(1).replace(".0", "") + " MB";
 }
 
+function showAssignmentFileError(message) {
+  const error = document.getElementById("assignmentFileError");
+  const input = document.getElementById("assignmentFileInput");
+  error.textContent = message;
+  error.classList.remove("hidden");
+  input.setAttribute("aria-invalid", "true");
+}
+
+function clearAssignmentFileError() {
+  const error = document.getElementById("assignmentFileError");
+  const input = document.getElementById("assignmentFileInput");
+  error.textContent = "";
+  error.classList.add("hidden");
+  input.removeAttribute("aria-invalid");
+}
+
 // Stuur het gekozen bestand via de API en vernieuw de bestandslijst na succes.
 async function uploadAssignmentFile(input) {
   const assignment = assignments.find((item) => item.id === selectedAssignmentId);
   const file = input.files?.[0];
   if (!assignment || !file) return;
+
+  clearAssignmentFileError();
+  const maxUploadSizeMb = Number(document.getElementById("assignmentFileHelp").dataset.maxUploadSize);
+  if (file.size > maxUploadSizeMb * 1024 * 1024) {
+    showAssignmentFileError(`Dit bestand is te groot. De maximale bestandsgrootte is ${maxUploadSizeMb} MB.`);
+    input.value = "";
+    return;
+  }
 
   const label = document.getElementById("assignmentFileUploadLabel");
   label.classList.add("uploading");
@@ -265,7 +290,7 @@ async function uploadAssignmentFile(input) {
     renderAssignmentFiles(assignment);
     hint("Het bestand is aan je project toegevoegd.");
   } catch (error) {
-    hint(error.message);
+    showAssignmentFileError(error.message);
   } finally {
     input.value = "";
     label.classList.remove("uploading");

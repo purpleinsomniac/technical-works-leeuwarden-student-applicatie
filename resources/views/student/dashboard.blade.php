@@ -513,11 +513,12 @@
                     <p>Voeg bewijsstukken, documenten of afbeeldingen toe aan je project.</p>
                   </div>
                   <label id="assignmentFileUploadLabel" class="assignment-file-upload">
-                    <input id="assignmentFileInput" type="file" accept="{{ implode(',', array_map(fn (string $extension): string => '.'.$extension, $roleData['applicationSettings']->allowed_upload_extensions)) }}" onchange="uploadAssignmentFile(this)">
+                    <input id="assignmentFileInput" type="file" accept="{{ implode(',', array_map(fn (string $extension): string => '.'.$extension, $roleData['applicationSettings']->allowed_upload_extensions)) }}" aria-describedby="assignmentFileHelp assignmentFileError" onchange="uploadAssignmentFile(this)">
                     <span>+ Bestand toevoegen</span>
                   </label>
                 </div>
                 <p id="assignmentFileHelp" class="assignment-file-help" data-max-upload-size="{{ $roleData['applicationSettings']->max_upload_size_mb }}">Maximaal {{ $roleData['applicationSettings']->max_upload_size_mb }} MB per bestand.</p>
+                <p id="assignmentFileError" class="assignment-file-error form-message error hidden" role="alert"></p>
                 <div id="assignmentFileList" class="assignment-file-list"></div>
               </section>
               <div class="assignment-detail-information">
